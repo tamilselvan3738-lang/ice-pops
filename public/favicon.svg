@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="iceBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E0B36" />
+      <stop offset="58%" stop-color="#4E148C" />
+      <stop offset="100%" stop-color="#0C4A6E" />
+    </linearGradient>
+    <linearGradient id="frostRim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#FACC15" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="popFrost" x1="20" y1="10" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="28%" stop-color="#38BDF8" />
+      <stop offset="68%" stop-color="#EC4899" />
+      <stop offset="100%" stop-color="#FACC15" />
+    </linearGradient>
+    <linearGradient id="stickGrad" x1="28" y1="40" x2="35" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <clipPath id="popClip">
+      <rect x="19" y="10" width="26" height="33" rx="12" />
+    </clipPath>
+  </defs>
+
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#iceBg)" stroke="url(#frostRim)" stroke-width="2" />
+
+  <g stroke="#BAE6FD" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round">
+    <path d="M32 9V55M13 21L51 43M51 21L13 43" />
+  </g>
+
+  <g transform="rotate(-12 32 33)">
+    <rect x="28.5" y="40" width="7" height="16" rx="3.5" fill="url(#stickGrad)" />
+    <rect x="19" y="10" width="26" height="33" rx="12" fill="url(#popFrost)" />
+    <g clip-path="url(#popClip)">
+      <path d="M18 22L27 14L33 20L41 13L46 21V9H18V22Z" fill="#FFFFFF" fill-opacity="0.48" />
+      <rect x="23" y="15" width="3.5" height="20" rx="1.75" fill="#FFFFFF" fill-opacity="0.58" />
+    </g>
+  </g>
+
+  <path d="M50 12L51.8 16.2L56 18L51.8 19.8L50 24L48.2 19.8L44 18L48.2 16.2L50 12Z" fill="#E0F2FE" />
+  <path d="M14 42L15.2 44.8L18 46L15.2 47.2L14 50L12.8 47.2L10 46L12.8 44.8L14 42Z" fill="#FACC15" />
+</svg>

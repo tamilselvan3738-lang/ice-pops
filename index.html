@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#601D94" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/favicon.png" />
+    <link rel="preload" as="image" href="/assets/hero-banner.png" fetchpriority="high" />
+    <title>Ice Pops — Real Fruit Ice Cream &amp; 40+ Refreshing Flavors</title>
+    <meta
+      name="description"
+      content="Ice Pops Dharmapuri — One Bite of Flavor, A Whole Lot of Happiness. Over 40+ real fruit water-based &amp; milk-based pure vegetarian ice pops, kulfi, and 500 ml premium family packs."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --asset-bg-texture: url('/textures/bg-texture.webp');
+      }
+      #pl {
+        --s: var(--hero-scale, 1);
+        --pl-edge: calc(33.56px * var(--s));
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--pl-edge) 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        container-type: inline-size;
+        color: #fff;
+        background:
+          radial-gradient(60% 55% at 15% 20%, #8f3dff, transparent 70%),
+          radial-gradient(55% 50% at 85% 22%, #e53a6b, transparent 72%),
+          radial-gradient(65% 55% at 88% 88%, #f59e0b, transparent 70%),
+          #4e148c;
+        transition: opacity 0.4s ease;
+      }
+      #pl .t {
+        font: 600 calc((100vw - 2 * var(--content-gutter, 30px)) / 10.5) / 1 'Playfair Display', Georgia, serif;
+        font-size: calc((100cqw - 2 * var(--content-gutter, 30px)) / 10.5);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        align-self: stretch;
+        padding: 0 var(--content-gutter, 30px);
+        text-align: center;
+      }
+      #pl-r {
+        align-self: stretch;
+      }
+      #pl-t {
+        display: flex;
+        align-items: center;
+        width: max-content;
+        animation: pl 26s linear infinite;
+        will-change: transform;
+      }
+      #pl-t img {
+        height: calc(220px * var(--s));
+        width: auto;
+        margin-right: calc(76px * var(--s));
+        filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28));
+      }
+      #pl-c {
+        font: 600 max(16px, calc(20px * var(--s))) / 0.8 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        width: 4em;
+        text-align: center;
+      }
+      #pl-c i {
+        font-style: normal;
+        display: inline-block;
+        width: 0.78em;
+        text-align: center;
+      }
+      #pl .t br {
+        display: none;
+      }
+      @media (max-width: 1023px) {
+        #pl {
+          --u: min(calc(100vw / 390), calc(100svh / 850));
+          justify-content: flex-start;
+          padding: 0;
+        }
+        #pl .t {
+          margin-top: calc((100svh - 850 * var(--u)) / 2 + 80 * var(--u));
+          font-size: calc(64 * var(--u));
+          line-height: 1.05;
+          text-align: center;
+          padding: 0;
+        }
+        #pl .t br {
+          display: inline;
+        }
+        #pl-r {
+          margin-top: calc(76 * var(--u));
+        }
+        #pl-t img {
+          height: calc(230 * var(--u));
+          margin-right: calc(64 * var(--u));
+        }
+        #pl-c {
+          margin-top: calc(80 * var(--u));
+          font-size: calc(28 * var(--u));
+        }
+      }
+      html:has(#pl),
+      html:has(#pl) body {
+        overflow: hidden;
+      }
+      @keyframes pl {
+        to {
+          transform: translate3d(-50%, 0, 0);
+        }
+      }
+    </style>
+    <script type="module" src="/src/main.jsx"></script>
+  </head>
+  <body>
+    <div id="pl">
+      <div class="t" aria-hidden="true">loading<br /> ice pops</div>
+      <div id="pl-r" aria-hidden="true"><div id="pl-t"></div></div>
+      <div id="pl-c" role="status" aria-live="polite"><i>0</i>%</div>
+    </div>
+    <script>
+      (function () {
+        var w = window,
+          d = document,
+          o = d.getElementById('pl'),
+          c = d.getElementById('pl-c'),
+          s = Math.min((innerWidth - (innerWidth < 1200 ? 20 : 200)) / 1200, innerHeight / 650),
+          F = [
+            '/assets/pack-mango.png',
+            '/assets/pack-tender.png',
+            '/assets/pack-jackfruit.png',
+            '/assets/pack-vanilla.png',
+            '/assets/home-flavors.png',
+          ],
+          n = Math.min(10, Math.ceil((2 * innerWidth) / (230 * Math.max(0.55, s)) / 5) * 5),
+          S = [18, 32, 46, 61, 74, 86, 94],
+          ST = [],
+          DU = [],
+          q,
+          x = '',
+          i,
+          t = 0,
+          fr = 0,
+          ld = 0,
+          rt = 0,
+          v0 = 0,
+          sh = 0,
+          res,
+          EV = ['wheel', 'touchmove', 'keydown'],
+          now = function () {
+            return performance.now();
+          };
+        d.documentElement.style.setProperty('--hero-scale', s);
+        w.__icepopsPreloader = {
+          done: new Promise(function (r) {
+            res = r;
+          }),
+          ready: function () {
+            ld = 1;
+            chk();
+          },
+        };
+        for (i = 0; i < 2 * n; i++) {
+          x += '<img src="' + F[i % F.length] + '" decoding="async" fetchpriority="low" alt="">';
+        }
+        d.getElementById('pl-t').innerHTML = x;
+        for (i = 0; i < 7; i++) {
+          ST[i] = t;
+          DU[i] = 0.9 - 0.08 * i;
+          t += 1.5 - 0.1 * i;
+        }
+        q = 580 / (ST[6] + DU[6]);
+        function pre(tm) {
+          var v = 0,
+            idx,
+            p;
+          for (idx = 0; idx < 7; idx++) {
+            p = (tm / q - ST[idx]) / DU[idx];
+            if (p <= 0) break;
+            v = (idx ? S[idx - 1] : 0) + (S[idx] - (idx ? S[idx - 1] : 0)) * Math.pow(2, 10 * Math.min(p, 1) - 10);
+          }
+          return v;
+        }
+        function blk(e) {
+          if (e.type !== 'keydown' || /^(Arrow|Page|Home|End| )/.test(e.key)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }
+        function chk() {
+          if (fr && ld) go();
+        }
+        function go() {
+          if (!rt) {
+            rt = Math.max(now(), 320);
+            v0 = pre(rt);
+          }
+        }
+        function rs() {
+          var pr = d.createElement('div'),
+            de = d.documentElement,
+            sw;
+          pr.style.cssText = 'position:absolute;top:-999px;width:100px;height:100px;overflow:scroll';
+          d.body.appendChild(pr);
+          sw = pr.offsetWidth - pr.clientWidth;
+          pr.remove();
+          if (sw && Math.max(de.scrollHeight, d.body.scrollHeight) > w.innerHeight + 1) {
+            de.style.paddingRight = sw + 'px';
+          }
+        }
+        function f() {
+          var tm = now(),
+            p = rt && tm >= rt ? Math.min(1, (tm - rt) / 240) : -1,
+            v = Math.floor(p < 0 ? pre(tm) : v0 + (100 - v0) * (1 - Math.pow(1 - p, 3)));
+          if (v !== sh) {
+            sh = v;
+            c.innerHTML = ('' + v).replace(/\d/g, '<i>$&</i>') + '%';
+          }
+          if (p < 1) return requestAnimationFrame(f);
+          rs();
+          o.style.opacity = 0;
+          setTimeout(function () {
+            o.remove();
+            d.documentElement.style.paddingRight = '';
+            EV.forEach(function (e) {
+              w.removeEventListener(e, blk, true);
+            });
+            res();
+          }, 380);
+        }
+        EV.forEach(function (e) {
+          w.addEventListener(e, blk, { passive: false, capture: true });
+        });
+        Promise.all([d.fonts.load('600 1em "Playfair Display"'), d.fonts.load('500 1em "Plus Jakarta Sans"')])
+          .then(function () {
+            return d.fonts.ready;
+          })
+          .then(
+            function () {
+              fr = 1;
+              chk();
+            },
+            function () {
+              fr = 1;
+              chk();
+            },
+          );
+        w.addEventListener('load', function () {
+          ld = 1;
+          chk();
+        });
+        setTimeout(go, 680);
+        requestAnimationFrame(f);
+      })();
+    </script>
+    <div id="root"></div>
+  </body>
+</html>
