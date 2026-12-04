@@ -8,6 +8,7 @@ import {
   useDesktopPinning,
   useResizeWidth,
   getPinConfig,
+  HAS_FINE_POINTER_MOTION,
   SCRUB_VALUE,
 } from '../hooks/useMotion';
 import { DropText } from '../components/DropText';
@@ -36,7 +37,14 @@ export default function ProductsPage() {
 
   const positionCoverflow = useCallback((focus, animate = false) => {
     const cards = coverCardRefs.current.filter(Boolean);
-    const stepX = typeof window !== 'undefined' && window.innerWidth < 960 ? 150 : 240;
+    const stepX =
+      typeof window !== 'undefined'
+        ? window.innerWidth < 640
+          ? 96
+          : window.innerWidth < 1200
+            ? 165
+            : 240
+        : 240;
     cards.forEach((el, idx) => {
       const delta = idx - focus;
       const absD = Math.abs(delta);
@@ -196,11 +204,17 @@ export default function ProductsPage() {
       );
     }, gridRef);
 
-    return () => ctx.revert();
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => {
+      cancelAnimationFrame(raf);
+      ctx.revert();
+    };
   }, [category]);
 
   useEffect(() => {
     if (!lightboxItem) return;
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     if (lightboxInnerRef.current) {
       gsap.fromTo(
         lightboxInnerRef.current,
@@ -212,10 +226,14 @@ export default function ProductsPage() {
       if (e.key === 'Escape') setLightboxItem(null);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [lightboxItem]);
 
   const handlePosterMove = (e) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
@@ -233,6 +251,7 @@ export default function ProductsPage() {
   };
 
   const handlePosterLeave = (e) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     gsap.to(e.currentTarget, {
       rotateX: 0,
       rotateY: 0,

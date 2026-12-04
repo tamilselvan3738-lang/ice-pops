@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo, useLayoutEffect } from 'react';
-import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router-dom';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const PRELOADER_IMAGES = [
   '/assets/pack-mango.png',
@@ -109,6 +109,7 @@ function PreloaderOverlay({ onDone }) {
       BLOCKED_EVENTS.forEach((ev) => window.removeEventListener(ev, blockInput, true));
       onDone();
       clearScrollbarGap();
+      requestAnimationFrame(() => ScrollTrigger.refresh());
       resolveDone();
     };
 
@@ -131,7 +132,11 @@ function PreloaderOverlay({ onDone }) {
         return;
       }
       lockScrollbarGap();
-      if (overlayRef.current) overlayRef.current.style.opacity = '0';
+      BLOCKED_EVENTS.forEach((ev) => window.removeEventListener(ev, blockInput, true));
+      if (overlayRef.current) {
+        overlayRef.current.style.pointerEvents = 'none';
+        overlayRef.current.style.opacity = '0';
+      }
       fadeTimer = window.setTimeout(close, FADE_MS);
     };
 
@@ -175,7 +180,7 @@ export function RoutePreloader() {
   useLayoutEffect(() => {
     if (pathname !== prevPathRef.current) {
       prevPathRef.current = pathname;
-      flushSync(() => setNavState({ key: pathname }));
+      setNavState({ key: pathname });
     }
   }, [pathname]);
 

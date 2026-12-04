@@ -1,11 +1,8 @@
 import { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BRAND, NAV_LINKS, PREMIUM_PACKS } from '../data/siteData';
 import { scrollToTopNow } from '../hooks/useMotion';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function Footer() {
   const footerRef = useRef(null);
@@ -16,31 +13,43 @@ export function Footer() {
     const el = footerRef.current;
     if (!el) return;
 
+    let io = null;
     const ctx = gsap.context(() => {
-      // 1. Staggered 3D column entrance as footer scrolls into view
+      // 1. Staggered entrance as footer enters viewport
       const cols = colRefs.current.filter(Boolean);
       if (cols.length) {
-        gsap.fromTo(
-          cols,
-          { y: 36, opacity: 0, rotateX: 8, transformPerspective: 900 },
-          {
-            y: 0,
-            opacity: 1,
-            rotateX: 0,
-            duration: 0.75,
-            stagger: 0.12,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 85%',
-              once: true,
+        const playCols = () => {
+          gsap.fromTo(
+            cols,
+            { y: 28, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
             },
-          },
-        );
+          );
+        };
+
+        if ('IntersectionObserver' in window) {
+          gsap.set(cols, { opacity: 0, y: 28 });
+          let triggered = false;
+          io = new IntersectionObserver(
+            (entries) => {
+              if (triggered || !entries.some((entry) => entry.isIntersecting)) return;
+              triggered = true;
+              io.disconnect();
+              playCols();
+            },
+            { threshold: 0.05 },
+          );
+          io.observe(el);
+        }
       }
 
-      // 3. Gentle staggered float on the 4 mini pack icons
+      // 2. Gentle staggered float on the 4 mini pack icons
       tubRefs.current.filter(Boolean).forEach((tub, idx) => {
         gsap.to(tub, {
           y: idx % 2 === 0 ? -9 : 9,
@@ -53,7 +62,10 @@ export function Footer() {
       });
     }, footerRef);
 
-    return () => ctx.revert();
+    return () => {
+      io?.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   return (

@@ -41,11 +41,14 @@ gsap.registerPlugin(ScrollTrigger);
    ========================================================= */
 function HeroAndShowcaseSection() {
   useHeroScale();
+  const isMobile = useMediaQuery(MEDIA_MOBILE);
+  const isSmallMobile = useMediaQuery('(max-width: 639px)');
   const [activeIdx, setActiveIdx] = useState(0);
   const floatRefs = useRef([]);
   const activePack = PREMIUM_PACKS[activeIdx];
   const prev = () => setActiveIdx((i) => (i - 1 + PREMIUM_PACKS.length) % PREMIUM_PACKS.length);
   const next = () => setActiveIdx((i) => (i + 1) % PREMIUM_PACKS.length);
+  const tubSpread = isSmallMobile ? 115 : isMobile ? 145 : 185;
 
   useEffect(() => {
     const els = floatRefs.current.filter(Boolean);
@@ -151,7 +154,7 @@ function HeroAndShowcaseSection() {
                     onClick={() => setActiveIdx(idx)}
                     className={`ice-showcase-tub ${isActive ? 'is-active' : ''}`}
                     style={{
-                      transform: `translate3d(${wrapped * 185}px, ${Math.abs(wrapped) * 18}px, 0) scale(${
+                      transform: `translate3d(${wrapped * tubSpread}px, ${Math.abs(wrapped) * 18}px, 0) scale(${
                         isActive ? 1.12 : 0.72
                       }) rotate(${wrapped * 7}deg)`,
                       opacity: Math.abs(wrapped) > 1 ? 0.25 : isActive ? 1 : 0.65,
@@ -301,6 +304,18 @@ function Screen2ArcGallery() {
   const desktop = useDesktopPinning();
 
   useEffect(() => {
+    const screen2El = sectionRef.current?.closest('.screen2');
+    if (!desktop) {
+      screen2El?.classList.remove('is-arc-running');
+      [headlineRef.current, sublineRef.current, copyRef.current].forEach((el) => {
+        if (el) {
+          el.style.opacity = '';
+          el.style.filter = '';
+        }
+      });
+      return undefined;
+    }
+
     const ctx = gsap.context(() => {
       const cards = cardRefs.current;
       const stage = stageRef.current;
@@ -495,9 +510,15 @@ function ScenarioCardsIso() {
   const desktop = useDesktopPinning();
 
   useEffect(() => {
+    const cards = cardsRef.current;
+    if (!cards.length) return undefined;
+
+    if (!desktop) {
+      gsap.set(cards, { clearProps: 'all' });
+      return undefined;
+    }
+
     const ctx = gsap.context(() => {
-      const cards = cardsRef.current;
-      if (!cards.length) return;
       const count = cards.length;
 
       cards.forEach((card, idx) => {
@@ -593,7 +614,7 @@ function layoutAdvantageCard(delta, pitch) {
   return { rot, x, y, opacity: Math.max(0, Math.min(1, opacity)) };
 }
 
-const AdvantageArcCards = forwardRef(function AdvantageArcCards(_, ref) {
+const AdvantageArcCards = forwardRef(function AdvantageArcCards({ desktop }, ref) {
   const stageRef = useRef(null);
   const cardRefs = useRef([]);
   cardRefs.current = [];
@@ -602,6 +623,7 @@ const AdvantageArcCards = forwardRef(function AdvantageArcCards(_, ref) {
 
   function applyProgress(p) {
     progressRef.current = p;
+    if (!desktop) return;
     const focus = p * (ADVANTAGE_CARDS.length - 1);
     const pitch = pitchRef.current;
     cardRefs.current.forEach((el, idx) => {
@@ -617,7 +639,19 @@ const AdvantageArcCards = forwardRef(function AdvantageArcCards(_, ref) {
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage) return undefined;
+
+    if (!desktop) {
+      cardRefs.current.forEach((el) => {
+        if (!el) return;
+        el.style.height = '';
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.pointerEvents = '';
+      });
+      return undefined;
+    }
+
     function measure() {
       const sample = cardRefs.current.find(Boolean);
       const cardW = sample ? sample.offsetWidth : 352;
@@ -636,7 +670,7 @@ const AdvantageArcCards = forwardRef(function AdvantageArcCards(_, ref) {
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
     return () => ro.disconnect();
-  }, []);
+  }, [desktop]);
 
   return (
     <div className="advantages-arc-cards" ref={stageRef}>
@@ -723,6 +757,7 @@ function AdvantagesAndFaqSection() {
   const desktop = useDesktopPinning();
 
   useEffect(() => {
+    if (!desktop) return undefined;
     const update = (p) => cardsRef.current?.applyProgress(p);
     update(0);
     const ctx = gsap.context(() => {
@@ -759,7 +794,7 @@ function AdvantagesAndFaqSection() {
           />
         </div>
         <div className="advantages-content">
-          <AdvantageArcCards ref={cardsRef} />
+          <AdvantageArcCards ref={cardsRef} desktop={desktop} />
         </div>
       </div>
       <FaqSection />
@@ -999,7 +1034,8 @@ function AboutAndContactSection() {
       if (e.pointerId !== drag.pointerId) return;
       const th = threshold();
       if (e.pointerType !== 'mouse') state.hovered = false;
-      endDrag(Math.abs(drag.dx) > th || Math.abs(drag.dy) > th);
+      const isTap = Math.abs(drag.dx) < 8 && Math.abs(drag.dy) < 8;
+      endDrag(isTap || Math.abs(drag.dx) > th || Math.abs(drag.dy) > th);
     }
     function onPointerCancel(e) {
       if (e.pointerId === drag.pointerId) {
@@ -1054,7 +1090,33 @@ function AboutAndContactSection() {
     deckEl.addEventListener('pointerenter', onEnter);
     deckEl.addEventListener('pointerleave', onLeave);
 
-    const leadDelay = desktop ? 0.6 : 0;
+    if (!desktop) {
+      gsap.set([headingRef.current, leadRef.current, asideRef.current].filter(Boolean), { clearProps: 'all' });
+      cards.forEach((card, idx) => {
+        const rest = DECK_REST_POSES[idx];
+        gsap.set(card, {
+          x: 0,
+          y: rest.y,
+          rotate: rest.rotate,
+          skewX: rest.skewX,
+          scale: 1,
+          opacity: 1,
+          zIndex: idx,
+        });
+      });
+      setInteractive(true);
+
+      return () => {
+        if (drag.pointerId !== null) endDrag(false);
+        deckEl.removeEventListener('pointerdown', onPointerDown);
+        deckEl.removeEventListener('pointerenter', onEnter);
+        deckEl.removeEventListener('pointerleave', onLeave);
+        setInteractive(false);
+        window.clearInterval(state.timer);
+      };
+    }
+
+    const leadDelay = 0.6;
     const totalScreens = 3.8 + leadDelay;
 
     const ctx = gsap.context(() => {
@@ -1191,7 +1253,11 @@ export default function HomePage() {
       advBgCtrl();
       aboutBgCtrl();
     };
-    const unbindBgCtrls = bindDesktopTicker(gsap.ticker, runBgCtrls, { allWidths: true });
+    runBgCtrls.reset = () => {
+      advBgCtrl.reset();
+      aboutBgCtrl.reset();
+    };
+    const unbindBgCtrls = bindDesktopTicker(gsap.ticker, runBgCtrls);
 
     let timer = 0;
     let cancelIdle = () => {};

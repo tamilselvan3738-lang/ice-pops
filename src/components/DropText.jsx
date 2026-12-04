@@ -122,7 +122,7 @@ export const DropText = forwardRef(function DropText(
             if (!cancelled) playAnim();
           });
         },
-        { threshold: 0, rootMargin: '0px 0px -10% 0px' },
+        { threshold: 0, rootMargin: '0px 0px -2% 0px' },
       );
       io.observe(el);
       return () => {

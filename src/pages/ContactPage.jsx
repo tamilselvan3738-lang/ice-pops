@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BRAND } from '../data/siteData';
-import { scrollToTopNow } from '../hooks/useMotion';
+import { scrollToTopNow, HAS_FINE_POINTER_MOTION } from '../hooks/useMotion';
 import { DropText } from '../components/DropText';
 import { Footer } from '../components/Footer';
 
@@ -105,6 +105,7 @@ export default function ContactPage() {
 
   // Cursor-Reactive Depth Parallax on Hero Tubs
   const handleHeroMouseMove = (e) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     const hero = heroRef.current;
     if (!hero) return;
     const rect = hero.getBoundingClientRect();
@@ -119,6 +120,7 @@ export default function ContactPage() {
   };
 
   const handleInfoMove = (e) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
     const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -7;
@@ -127,6 +129,7 @@ export default function ContactPage() {
   };
 
   const handleInfoLeave = (e) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     gsap.to(e.currentTarget, { rotateX: 0, rotateY: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.5)' });
   };
 

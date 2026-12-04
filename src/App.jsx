@@ -5,10 +5,12 @@ import { RoutePreloader } from './components/RoutePreloader';
 import {
   useUiScale,
   HAS_FINE_POINTER_MOTION,
+  MEDIA_COMPACT,
   SCROLL_TO_STATE_KEY,
   scrollToTopNow,
   preloadSmoothScroll,
   startSmoothScroll,
+  stopSmoothScroll,
 } from './hooks/useMotion';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -39,9 +41,16 @@ export default function App() {
     let idleHandle = 0;
     let timer = 0;
     let started = false;
+    const mql = window.matchMedia(MEDIA_COMPACT);
     const events = ['pointermove', 'wheel', 'keydown', 'pointerdown'];
 
+    const unbind = () => events.forEach((ev) => window.removeEventListener(ev, activate, true));
+
     const activate = () => {
+      if (mql.matches) {
+        stopSmoothScroll();
+        return;
+      }
       if (started) {
         if (startSmoothScroll()) unbind();
         return;
@@ -52,10 +61,21 @@ export default function App() {
       });
     };
 
-    const unbind = () => events.forEach((ev) => window.removeEventListener(ev, activate, true));
-    events.forEach((ev) => window.addEventListener(ev, activate, { capture: true, passive: true }));
+    const onMediaChange = () => {
+      if (mql.matches) {
+        stopSmoothScroll();
+      } else {
+        activate();
+      }
+    };
+
+    mql.addEventListener('change', onMediaChange);
+    if (!mql.matches) {
+      events.forEach((ev) => window.addEventListener(ev, activate, { capture: true, passive: true }));
+    }
 
     const warm = () => {
+      if (mql.matches) return;
       const load = () => preloadSmoothScroll();
       if (window.requestIdleCallback) idleHandle = window.requestIdleCallback(load, { timeout: 2000 });
       else timer = window.setTimeout(load, 500);
@@ -67,9 +87,11 @@ export default function App() {
     return () => {
       cancelled = true;
       unbind();
+      mql.removeEventListener('change', onMediaChange);
       window.removeEventListener('load', warm);
       if (idleHandle && window.cancelIdleCallback) window.cancelIdleCallback(idleHandle);
       window.clearTimeout(timer);
+      stopSmoothScroll();
     };
   }, []);
 

@@ -233,13 +233,14 @@
           }
           if (p < 1) return requestAnimationFrame(f);
           rs();
+          EV.forEach(function (e) {
+            w.removeEventListener(e, blk, true);
+          });
+          o.style.pointerEvents = 'none';
           o.style.opacity = 0;
           setTimeout(function () {
             o.remove();
             d.documentElement.style.paddingRight = '';
-            EV.forEach(function (e) {
-              w.removeEventListener(e, blk, true);
-            });
             res();
           }, 380);
         }

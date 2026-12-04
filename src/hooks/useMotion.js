@@ -290,7 +290,9 @@ let LenisCtor = null;
 let lenisPromise = null;
 
 export function preloadSmoothScroll() {
-  if (!HAS_FINE_POINTER_MOTION || LenisCtor) return Promise.resolve();
+  if (!HAS_FINE_POINTER_MOTION || window.matchMedia(MEDIA_COMPACT).matches || LenisCtor) {
+    return Promise.resolve();
+  }
   if (!lenisPromise) {
     lenisPromise = import('lenis')
       .then((mod) => {
@@ -303,20 +305,43 @@ export function preloadSmoothScroll() {
   return lenisPromise;
 }
 
+let lenisTickerCb = null;
+let lenisRefreshCb = null;
+
+export function stopSmoothScroll() {
+  if (!lenisInstance) return;
+  if (lenisTickerCb) gsap.ticker.remove(lenisTickerCb);
+  if (lenisRefreshCb) ScrollTrigger.removeEventListener('refresh', lenisRefreshCb);
+  lenisTickerCb = null;
+  lenisRefreshCb = null;
+  lenisInstance.destroy();
+  lenisInstance = null;
+}
+
 export function startSmoothScroll() {
-  if (!HAS_FINE_POINTER_MOTION || lenisInstance) return !!lenisInstance;
+  if (!HAS_FINE_POINTER_MOTION || window.matchMedia(MEDIA_COMPACT).matches) {
+    stopSmoothScroll();
+    return false;
+  }
+  if (lenisInstance) return true;
   if (!LenisCtor) return false;
   lenisInstance = new LenisCtor({ lerp: 0.1, wheelMultiplier: 1, autoRaf: false });
   lenisInstance.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenisInstance?.raf(t * 1000));
+  lenisTickerCb = (t) => lenisInstance?.raf(t * 1000);
+  lenisRefreshCb = () => lenisInstance?.resize();
+  gsap.ticker.add(lenisTickerCb);
   gsap.ticker.lagSmoothing(0);
-  ScrollTrigger.addEventListener('refresh', () => lenisInstance?.resize());
+  ScrollTrigger.addEventListener('refresh', lenisRefreshCb);
   return true;
 }
 
 export function scrollToTopNow() {
   if (lenisInstance) lenisInstance.scrollTo(0, { immediate: true, force: true });
   window.scrollTo(0, 0);
+  if (typeof document !== 'undefined') {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
 }
 
 export function lenisScrollTo(target, { duration = 1, ease = 'power2.inOut' } = {}) {
@@ -329,7 +354,8 @@ export function scrollToAnchor(hash) {
   const target = document.querySelector(hash);
   if (!target) return false;
   const anchorEl = target.parentElement?.classList.contains('pin-spacer') ? target.parentElement : target;
-  const top = anchorEl.getBoundingClientRect().top + window.scrollY;
+  const navOffset = window.matchMedia(MEDIA_MOBILE).matches ? 82 : 96;
+  const top = Math.max(0, anchorEl.getBoundingClientRect().top + window.scrollY - navOffset);
   if (!lenisScrollTo(top, { duration: 1, ease: 'power2.inOut' })) {
     gsap.to(window, { duration: 1, ease: 'power2.inOut', scrollTo: { y: top } });
   }

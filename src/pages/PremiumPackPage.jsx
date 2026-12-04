@@ -81,6 +81,7 @@ export default function PremiumPackPage() {
   useEffect(() => {
     positionOrbit(0, false);
     orbitTriggerRef.current = null;
+    let gridObserver = null;
 
     const ctx = gsap.context(() => {
       // 1. Pinned 3D Orbital Spotlight on Desktop
@@ -104,27 +105,39 @@ export default function PremiumPackPage() {
       }
 
       // 2. Elastic Wave Card Entrance for the 4-Column Family Pack Grid
+      const gridEl = document.querySelector('.premium-grid');
       const gridCards = cardsRef.current.filter(Boolean);
-      if (gridCards.length) {
-        gsap.fromTo(
-          gridCards,
-          { y: 54, opacity: 0, scale: 0.92, rotate: -2 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            rotate: 0,
-            duration: 0.72,
-            stagger: 0.1,
-            ease: 'back.out(1.3)',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.premium-grid',
-              start: 'top 84%',
-              once: true,
+      if (gridEl && gridCards.length) {
+        const playGrid = () => {
+          gsap.fromTo(
+            gridCards,
+            { y: 40, opacity: 0, scale: 0.94 },
+            {
+              y: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.68,
+              stagger: 0.09,
+              ease: 'back.out(1.3)',
+              clearProps: 'transform,opacity',
             },
-          },
-        );
+          );
+        };
+
+        if ('IntersectionObserver' in window) {
+          gsap.set(gridCards, { opacity: 0, y: 40, scale: 0.94 });
+          let triggered = false;
+          gridObserver = new IntersectionObserver(
+            (entries) => {
+              if (triggered || !entries.some((entry) => entry.isIntersecting)) return;
+              triggered = true;
+              gridObserver.disconnect();
+              playGrid();
+            },
+            { threshold: 0.05 },
+          );
+          gridObserver.observe(gridEl);
+        }
       }
     });
 
@@ -136,6 +149,7 @@ export default function PremiumPackPage() {
     return () => {
       cancelAnimationFrame(raf);
       unbindResize();
+      gridObserver?.disconnect();
       orbitTriggerRef.current = null;
       ctx.revert();
     };

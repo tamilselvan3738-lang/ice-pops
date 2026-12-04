@@ -9,6 +9,7 @@ import {
   useDesktopPinning,
   useResizeWidth,
   getPinConfig,
+  HAS_FINE_POINTER_MOTION,
   SCRUB_VALUE,
 } from '../hooks/useMotion';
 import { DropText } from '../components/DropText';
@@ -76,7 +77,14 @@ export default function AboutPage() {
 
   const positionFan = useCallback((focus, animate = false) => {
     const cards = fanCardRefs.current.filter(Boolean);
-    const stepX = typeof window !== 'undefined' && window.innerWidth < 960 ? 28 : 48;
+    const stepX =
+      typeof window !== 'undefined'
+        ? window.innerWidth < 640
+          ? 18
+          : window.innerWidth < 1200
+            ? 30
+            : 48
+        : 48;
     cards.forEach((el, idx) => {
       const delta = idx - focus;
       const absD = Math.abs(delta);
@@ -303,6 +311,7 @@ export default function AboutPage() {
   }, [desktop, positionFan]);
 
   const handlePillarMove = (e, idx) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     const card = pillarRefs.current[idx];
     if (!card) return;
     const rect = card.getBoundingClientRect();
@@ -319,6 +328,7 @@ export default function AboutPage() {
   };
 
   const handlePillarLeave = (idx) => {
+    if (!HAS_FINE_POINTER_MOTION) return;
     const card = pillarRefs.current[idx];
     if (!card) return;
     gsap.to(card, { rotateX: 0, rotateY: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.5)' });
@@ -465,7 +475,7 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="about-intro-media">
-            <img src="/assets/about-scoop-img.png" alt="Ice Pops scoop" loading="lazy" />
+            <img src="/assets/about-scoop-img.png" alt="Ice Pops scoop" loading="lazy" onLoad={() => ScrollTrigger.refresh()} />
           </div>
         </div>
       </section>
